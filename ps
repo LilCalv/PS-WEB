@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proyecto: Análisis de PlayStation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chosen Palette: Calm Harmony (Neutral Grays, Whites, Accent Blue) -->
+    <!-- Application Structure Plan: Designed as an interactive dashboard with a persistent sidebar navigation. Each nav item corresponds to a main section from the source PDF (Intro, Histórico, etc.). The main content area dynamically updates via JS, showing only the active section. This structure was chosen because the PDF is a *syllabus* or *project guide*. The dashboard transforms this linear guide into a manageable, interactive tool, allowing the user to focus on one research area at a time. -->
+    <!-- Visualization & Content Choices: Since the source is a *prompt* with no data, no data-driven charts (Chart.js/Plotly) are used. Instead, information is "visualized" structurally: (1) Histórico: Presented as an interactive JS-powered timeline (HTML/CSS) to intuitively guide historical research. (2) Transformación: Presented as a clickable process-flow diagram (HTML/CSS/Flexbox) to show evolution. (3) Estructura Actual: Presented as a 3-card dashboard layout (HTML/Grid) to mirror a "current state" view. All interactions (nav, timeline clicks) are handled by vanilla JS to show/hide content. This supports the goal of making the *research process* explorable. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        .content-section {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .nav-link.active {
+            background-color: #e0f2fe;
+            color: #0c4a6e;
+            font-weight: 600;
+        }
+        .timeline-item {
+            position: relative;
+            padding-bottom: 2.5rem;
+            padding-left: 2.5rem;
+            border-left: 2px solid #d1d5db;
+        }
+        .timeline-dot {
+            position: absolute;
+            left: -0.6rem;
+            top: 0;
+            width: 1.125rem;
+            height: 1.125rem;
+            background-color: white;
+            border: 2px solid #0284c7;
+            border-radius: 9999px;
+            transition: all 0.2s ease;
+        }
+        .timeline-dot:hover {
+            background-color: #0284c7;
+            transform: scale(1.1);
+        }
+        .timeline-content {
+            transition: all 0.3s ease;
+            max-height: 0;
+            overflow: hidden;
+        }
+        .timeline-content.open {
+            max-height: 500px;
+            overflow: visible;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans leading-relaxed text-gray-800">
+    <div class="flex flex-col md:flex-row min-h-screen">
+        
+        <nav class="w-full md:w-64 bg-white shadow-lg md:min-h-screen">
+            <div class="p-6">
+                <h2 class="text-2xl font-bold text-center text-blue-800">Proyecto
+                    <span class="block">PlayStation</span></h2>
+            </div>
+            <ul class="space-y-1 p-3">
+                <li><a href="#" class="nav-link block w-full text-left px-4 py-3 rounded-lg transition-colors duration-200 hover:bg-gray-100 active" data-target="intro">1. Introducción</a></li>
+                <li><a href="#" class="nav-link block w-full text-left px-4 py-3 rounded-lg transition-colors duration-200 hover:bg-gray-100" data-target="historico">2. Histórico</a></li>
+                <li><a href="#" class="nav-link block w-full text-left px-4 py-3 rounded-lg transition-colors duration-200 hover:bg-gray-100" data-target="transformacion">3. Transformación</a></li>
+                <li><a href="#" class="nav-link block w-full text-left px-4 py-3 rounded-lg transition-colors duration-200 hover:bg-gray-100" data-target="actual">4. Estructura Actual</a></li>
+                <li><a href="#" class="nav-link block w-full text-left px-4 py-3 rounded-lg transition-colors duration-200 hover:bg-gray-100" data-target="futuro">5. Líneas de Futuro</a></li>
+                <li><a href="#" class="nav-link block w-full text-left px-4 py-3 rounded-lg transition-colors duration-200 hover:bg-gray-100" data-target="conclusiones">6. Conclusiones</a></li>
+            </ul>
+        </nav>
+        
+        <main class="flex-1 p-6 md:p-10 overflow-auto">
+            
+            <section id="intro" class="content-section space-y-6">
+                <h1 class="text-3xl font-bold text-gray-900">1. Introducción</h1>
+                <p class="text-lg text-gray-700">Esta sección establece la base de tu investigación. Define el qué, por qué y cómo de tu análisis sobre PlayStation.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-blue-600">
+                        <h3 class="text-xl font-semibold mb-3">a. Operador Elegido</h3>
+                        <p class="text-gray-600">Explica por qué elegiste PlayStation (Sony Interactive Entertainment) como tu operador cultural. ¿Qué lo hace interesante para ti?</p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-blue-600">
+                        <h3 class="text-xl font-semibold mb-3">b. Objetivos y Preguntas</h3>
+                        <p class="text-gray-600">Define tus objetivos. ¿Qué pretendes averiguar con este trabajo? Formula preguntas de investigación claras.</p>
+                        <ul class="list-disc list-inside mt-3 text-gray-600 space-y-1">
+                            <li>Ej: ¿Cómo ha evolucionado PlayStation de ser un producto a un ecosistema de entretenimiento?</li>
+                            <li>Ej: ¿Cuál es su impacto cultural y económico actual?</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-blue-600">
+                        <h3 class="text-xl font-semibold mb-3">c. Método</h3>
+                        <p class="text-gray-600">Describe cómo has realizado la investigación. ¿Qué fuentes has consultado (libros, artículos, informes financieros, webs especializadas)?</p>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="historico" class="content-section hidden space-y-6">
+                <h1 class="text-3xl font-bold text-gray-900">2. Histórico</h1>
+                <p class="text-lg text-gray-700">Explora los orígenes de PlayStation. Esta línea de tiempo interactiva te guiará a través de los puntos clave de su fundación y primeros años. Haz clic en cada hito para ver los detalles a investigar.</p>
+
+                <div class="relative mt-8">
+                    <div class="timeline-item">
+                        <button class="timeline-dot interactive-toggle" aria-expanded="false"></button>
+                        <h3 class="text-xl font-semibold text-blue-700 mb-2">a. Nacimiento de la Empresa</h3>
+                        <div class="timeline-content">
+                            <div class="bg-white p-4 rounded-lg shadow-md mt-2">
+                                <p class="font-semibold">Puntos a investigar:</p>
+                                <ul class="list-disc list-inside mt-2 text-gray-600">
+                                    <li>¿Cuándo nace la empresa (Sony Computer Entertainment)?</li>
+                                    <li>Contexto: ¿Por qué Sony decidió entrar en el mercado de las consolas? (Pista: investiga su relación con Nintendo).</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <button class="timeline-dot interactive-toggle" aria-expanded="false"></button>
+                        <h3 class="text-xl font-semibold text-blue-700 mb-2">b. Actividad Original</h3>
+                        <div class="timeline-content">
+                            <div class="bg-white p-4 rounded-lg shadow-md mt-2">
+                                <p class="font-semibold">Puntos a investigar:</p>
+                                <ul class="list-disc list-inside mt-2 text-gray-600">
+                                    <li>¿Cuál era su actividad principal al inicio?</li>
+                                    <li>Lanzamiento de la primera PlayStation (PS1).</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <button class="timeline-dot interactive-toggle" aria-expanded="false"></button>
+                        <h3 class="text-xl font-semibold text-blue-700 mb-2">c. Tamaño Inicial</h3>
+                        <div class="timeline-content">
+                            <div class="bg-white p-4 rounded-lg shadow-md mt-2">
+                                <p class="font-semibold">Puntos a investigar:</p>
+                                <ul class="list-disc list-inside mt-2 text-gray-600">
+                                    <li>Tamaño de la empresa en esa primera época.</li>
+                                    <li>Número de trabajadores (aprox.).</li>
+                                    <li>Áreas en las que operaba (hardware, software, publicación).</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <button class="timeline-dot interactive-toggle" aria-expanded="false"></button>
+                        <h3 class="text-xl font-semibold text-blue-700 mb-2">d. Evolución en Primeros Años</h3>
+                        <div class="timeline-content">
+                            <div class="bg-white p-4 rounded-lg shadow-md mt-2">
+                                <p class="font-semibold">Puntos a investigar:</p>
+                                <ul class="list-disc list-inside mt-2 text-gray-600">
+                                    <li>¿Cómo fue la recepción de la PS1?</li>
+                                    <li>Hitos clave antes de la PS2 (ej. ventas, juegos icónicos).</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="transformacion" class="content-section hidden space-y-6">
+                <h1 class="text-3xl font-bold text-gray-900">3. Transformación</h1>
+                <p class="text-lg text-gray-700">Analiza cómo PlayStation creció desde sus inicios hasta convertirse en el gigante global que es hoy. Sigue las fases de su desarrollo y las actividades que fue incorporando.</p>
+
+                <div class="flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0 md:space-x-4">
+                    
+                    <div class="bg-white p-6 rounded-lg shadow-md w-full md:w-1/3 text-center transition-transform duration-300 hover:scale-105">
+                        <h3 class="text-xl font-semibold mb-3 text-blue-700">a. Crecimiento Clave</h3>
+                        <p class="text-gray-600">Investiga el momento en que alcanza importancia nacional/internacional. ¿Fue con la PS1, PS2? ¿Qué hito marcó este crecimiento?</p>
+                    </div>
+                    
+                    <div class="text-2xl font-bold text-gray-400 transform rotate-90 md:rotate-0">→</div>
+                    
+                    <div class="bg-white p-6 rounded-lg shadow-md w-full md:w-1/3 text-center transition-transform duration-300 hover:scale-105">
+                        <h3 class="text-xl font-semibold mb-3 text-blue-700">b. Fases de Desarrollo</h3>
+                        <p class="text-gray-600">Describe las fases de su desarrollo. Piensa en las "generaciones" de consolas (PS2, PS3, PS4, PS5) como fases distintas.</p>
+                    </div>
+
+                    <div class="text-2xl font-bold text-gray-400 transform rotate-90 md:rotate-0">→</div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md w-full md:w-1/3 text-center transition-transform duration-300 hover:scale-105">
+                        <h3 class="text-xl font-semibold mb-3 text-blue-700">c. Nuevas Actividades</h3>
+                        <p class="text-gray-600">¿Qué actividades incorporó? Investiga: PlayStation Network (cuándo, por qué), PlayStation Plus, PlayStation Now, compra de estudios (Naughty Dog, Insomniac...).</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="actual" class="content-section hidden space-y-6">
+                <h1 class="text-3xl font-bold text-gray-900">4. Estructura Actual (2024)</h1>
+                <p class="text-lg text-gray-700">Define el estado de PlayStation hoy. Este panel resume las áreas clave a investigar sobre su estructura, alcance e influencia en 2024.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-md border-t-4 border-blue-600">
+                        <h3 class="text-xl font-semibold mb-3">a. Estructura de la Empresa</h3>
+                        <p class="text-gray-600">¿Cuál es la estructura actual? (Pista: ahora se llama Sony Interactive Entertainment, SIE). ¿Cómo se organiza? ¿Cuáles son sus divisiones principales (Hardware, Software, Servicios)?</p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-lg shadow-md border-t-4 border-blue-600">
+                        <h3 class="text-xl font-semibold mb-3">b. Alcance Global</h3>
+                        <p class="text-gray-600">¿Qué alcance tiene? ¿Dónde está instaurada? Analiza sus mercados principales (América, Europa, Asia) y su presencia global.</p>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-lg shadow-md border-t-4 border-blue-600">
+                        <h3 class="text-xl font-semibold mb-3">c. Nivel de Influencia</h3>
+                        <p class="text-gray-600">¿Cuál es su nivel de influencia cultural, tecnológica y económica? Piensa en su rol en la industria del videojuego, el cine (PlayStation Productions) y la tecnología.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="futuro" class="content-section hidden space-y-6">
+                <h1 class="text-3xl font-bold text-gray-900">5. Líneas de Futuro</h1>
+                <p class="text-lg text-gray-700">Investiga la visión a futuro de PlayStation. ¿Hacia dónde se dirige la marca y cuáles son sus planes para mantenerse relevante?</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-blue-600 transition-shadow duration-300 hover:shadow-xl">
+                        <h3 class="text-xl font-semibold mb-3">a. Dirección Estratégica</h3>
+                        <p class="text-gray-600">¿Hacia dónde se dirige la empresa? Investiga sus planes sobre:</p>
+                        <ul class="list-disc list-inside mt-3 text-gray-600 space-y-1">
+                            <li>Juegos como servicio (Live Service).</li>
+                            <li>Expansión a PC y móviles.</li>
+                            <li>Realidad Virtual (PS VR2).</li>
+                            <li>Computación en la nube (Cloud Gaming).</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-blue-600 transition-shadow duration-300 hover:shadow-xl">
+                        <h3 class="text-xl font-semibold mb-3">b. Planes de Crecimiento</h3>
+                        <p class="text-gray-600">¿Cuáles son sus planes de crecimiento? Busca información sobre:</p>
+                         <ul class="list-disc list-inside mt-3 text-gray-600 space-y-1">
+                            <li>Inversiones y adquisiciones de nuevos estudios.</li>
+                            <li>Expansión a nuevos mercados geográficos.</li>
+                            <li>Desarrollo de nuevas Propiedades Intelectuales (IPs).</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section id="conclusiones" class="content-section hidden space-y-6">
+                <h1 class="text-3xl font-bold text-gray-900">6. Conclusiones y Discusión</h1>
+                <p class="text-lg text-gray-700">Es hora de cerrar tu investigación. Esta sección te ayuda a sintetizar tus hallazgos y a reflexionar sobre ellos.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-green-600">
+                        <h3 class="text-xl font-semibold mb-3">a. Respuesta a Objetivos</h3>
+                        <p class="text-gray-600">Vuelve a tu "Introducción". ¿Has dado respuesta a los objetivos y preguntas de investigación que marcaste al inicio? Este es el momento de exponer esas respuestas de forma clara y concisa.</p>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-purple-600">
+                        <h3 class="text-xl font-semibold mb-3">b. Discusión Personal</h3>
+                        <p class="text-gray-600">Expone tus impresiones sobre la empresa. Utiliza esta lista como guía para tu reflexión:</p>
+                         <ul class="list-disc list-inside mt-3 text-gray-600 space-y-1">
+                            <li>¿Qué te ha sorprendido más en esta investigación?</li>
+                            <li>¿Qué temas generan debate (ej. precios, exclusividad, políticas de empresa)?</li>
+                            <li>¿Qué sugerencias harías a la empresa si pudieras?</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const contentSections = document.querySelectorAll('.content-section');
+            const interactiveToggles = document.querySelectorAll('.interactive-toggle');
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = link.getAttribute('data-target');
+                    
+                    navLinks.forEach(navLink => {
+                        navLink.classList.remove('active');
+                    });
+                    
+                    link.classList.add('active');
+                    
+                    contentSections.forEach(section => {
+                        if (section.id === targetId) {
+                            section.classList.remove('hidden');
+                        } else {
+                            section.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+
+            interactiveToggles.forEach(toggle => {
+                toggle.addEventListener('click', () => {
+                    const content = toggle.nextElementSibling.nextElementSibling;
+                    const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
+                    
+                    toggle.setAttribute('aria-expanded', !isExpanded);
+                    content.classList.toggle('open');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
